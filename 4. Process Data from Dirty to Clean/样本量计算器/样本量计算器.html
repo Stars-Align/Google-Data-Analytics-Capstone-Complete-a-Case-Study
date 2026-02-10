@@ -1,0 +1,373 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<!-- saved from url=(0038)http://www.raosoft.com/samplesize.html -->
+<html class="translated-ltr"><head><meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+  <title>Raosoft&#20844;&#21496;&#25552;&#20379;&#30340;&#26679;&#26412;&#37327;&#35745;&#31639;&#22120;</title>
+  <link href="http://www.raosoft.com/favicon.ico" type="image/ico" rel="SHORTCUT ICON">
+  <link href="http://www.raosoft.com/favicon.png" type="image/png" rel="icon">
+  <style>
+<!--
+H1 {font-family: Arial,Helvetica,sans-serif; font-weight: bold; font-size: 14pt; color:white;}
+P {margin-left: 3pt; margin-bottom: 3pt; margin-top: 3pt; font-family:  Arial,Helvetica,sans-serif; font-size: 10pt; color: navy; }
+P.b {margin-left: 12pt; margin-bottom: 3pt; margin-top: 6pt;  font-family:  Arial,Helvetica,sans-serif; font-size: 8pt; color: navy; }
+A:visited , A:link, A:active{text-decoration: none; cursor:hand;}
+TD {margin: 4pt; font-family:   Arial,Helvetica,sans-serif; font-size: 10pt; color: navy; }
+TD.b {border-bottom: solid 2pt #007aca; padding: 4pt; font-family:  
+Arial,Helvetica,sans-serif; font-size: 10pt; color: navy;}
+TD.rb {border-right: solid 1pt #007aca; border-bottom: solid 2pt #007aca; 
+padding: 4pt; font-family:  Arial,Helvetica,sans-serif; font-size: 10pt; color: navy;}
+TD.r {border-right: solid 1pt #007aca; padding: 4pt; font-family:  
+Arial,Helvetica,sans-serif; font-size: 10pt; color: navy;}
+BODY {margin: 0px;}
+-->
+  </style>
+<script language="JavaScript">
+<!--
+
+//Please cite as 
+//Shanti R Rao and Potluri M Rao, "Sample Size Calculator", 
+//Raosoft Inc., 2009, http://www.raosoft.com/samplesize.html
+
+//You can derive these formulas from first principles. The 
+//ProbCriticalNormal function is adapted from an algorithm published
+//in Numerical Recipes in Fortran.
+
+function ProbCriticalNormal(P)
+{
+//      input p is confidence level convert it to
+//      cumulative probability before computing critical
+
+	var   Y, Pr,	Real1, Real2, HOLD;
+	var  I;
+	var PN = [0,    // ARRAY[1..5] OF REAL
+			-0.322232431088  ,
+			 -1.0             ,
+			 -0.342242088547  ,
+			 -0.0204231210245 ,
+			 -0.453642210148E-4 ];
+
+	var QN = [0,   //  ARRAY[1..5] OF REAL
+			0.0993484626060 ,
+			 0.588581570495  ,
+			 0.531103462366  ,
+			 0.103537752850  ,
+			 0.38560700634E-2 ];
+
+	 Pr = 0.5 - P/2; // one side significance
+
+
+  if ( Pr <=1.0E-8) HOLD = 6;
+	else {
+			if (Pr == 0.5) HOLD = 0;
+			else{
+					Y = Math.sqrt ( Math.log( 1.0 / (Pr * Pr) ) );
+					Real1 = PN[5];  Real2 = QN[5];
+
+					for ( I=4; I >= 1; I--)
+					{
+					  Real1 = Real1 * Y + PN[I];
+					  Real2 = Real2 * Y + QN[I];
+					}
+
+					HOLD = Y + Real1/Real2;
+			} // end of else pr = 0.5
+		} // end of else Pr <= 1.0E-8
+
+  return HOLD;
+}  // end of CriticalNormal
+
+function SampleSize(margin,  confidence,  response,  population)
+{
+     pcn = ProbCriticalNormal(confidence / 100.0);
+     d1 = pcn * pcn * response * (100.0 - response);
+     d2 = (population - 1.0) * (margin * margin) + d1;
+    if (d2 > 0.0)
+     return Math.ceil(population * d1 / d2);
+    return 0.0;
+}
+
+function MarginOfError( sample,  confidence,  response,  population)
+{
+     var pcn = ProbCriticalNormal(confidence / 100.0);
+     d1 = pcn * pcn * response * (100.0 - response);
+     d2 = d1 * (population - sample) / (sample * (population - 1.0))
+    if (d2 > 0.0)
+     return Math.sqrt(d2);
+    return 0.0;
+}
+
+function DoCalculate()
+{
+	var ss = SampleSize(Number(document.ss.margin.value),
+		    Number(document.ss.confidence.value), 
+		    Number(document.ss.response.value), 
+		    Number(document.ss.population.value));
+	document.getElementById('sample').innerHTML=('<b>'+Math.ceil(ss).toString()+'</b');
+	
+	ss = SampleSize(Number(document.ss.margin.value),
+		    Number(document.ss.confidence1.value), 
+		    Number(document.ss.response.value), 
+		    Number(document.ss.population.value));
+	document.getElementById('sample4').innerHTML=('<b>'+Math.ceil(ss).toString()+'</b');
+	
+	ss = SampleSize(Number(document.ss.margin.value),
+		    Number(document.ss.confidence2.value), 
+		    Number(document.ss.response.value), 
+		    Number(document.ss.population.value));
+	document.getElementById('sample5').innerHTML=('<b>'+Math.ceil(ss).toString()+'</b');
+	
+	ss = SampleSize(Number(document.ss.margin.value),
+		    Number(document.ss.confidence3.value), 
+		    Number(document.ss.response.value), 
+		    Number(document.ss.population.value));
+	document.getElementById('sample6').innerHTML=('<b>'+Math.ceil(ss).toString()+'</b');
+
+	var m = MarginOfError(Number(document.ss.sample1.value),
+		    Number(document.ss.confidence.value), 
+		    Number(document.ss.response.value), 
+		    Number(document.ss.population.value));
+	document.getElementById('margin1').innerHTML=('<b>'+m.toFixed(2).toString()+'%</b');
+		    
+	m = MarginOfError(Number(document.ss.sample2.value),
+		    Number(document.ss.confidence.value), 
+		    Number(document.ss.response.value), 
+		    Number(document.ss.population.value));
+	document.getElementById('margin2').innerHTML=('<b>'+m.toFixed(2).toString()+'%</b');
+		    
+	m = MarginOfError(Number(document.ss.sample3.value),
+		    Number(document.ss.confidence.value), 
+		    Number(document.ss.response.value), 
+		    Number(document.ss.population.value));
+	document.getElementById('margin3').innerHTML=('<b>'+m.toFixed(2).toString()+'%</b');
+
+	return true;
+}
+-->
+</script><link type="text/css" rel="stylesheet" charset="UTF-8" href="./&#26679;&#26412;&#37327;&#35745;&#31639;&#22120;_files/m=el_main_css"></head>
+
+<body bgcolor="white" topmargin="0" leftmargin="0" rightmargin="0"><noscript>
+Calculate a sample size or margin of error, with detailed interpretations 
+of the statistics and the underlying algorithm. Requires JavaScript.
+</noscript>
+
+<form name="ss">
+<table summary="" alt="" border="0" width="100%" cellspacing="0">
+  <thead>
+<tr bgcolor="#007aca">
+<td colspan="2">
+<a href="http://www.raosoft.com/"><img border="0" src="./&#26679;&#26412;&#37327;&#35745;&#31639;&#22120;_files/logo.gif" alt="Raosoft&#20844;&#21496;&#29983;&#20135;&#39640;&#36136;&#37327;&#30340;&#32593;&#32476;&#35843;&#26597;&#36719;&#20214;"></a><img src="./&#26679;&#26412;&#37327;&#35745;&#31639;&#22120;_files/blend.gif" alt="">
+
+</td><td valign="center" align="left" rowspan="2">
+<h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&nbsp;&nbsp;&#26679;&#26412;&#37327;&#35745;&#31639;&#22120;</font></font></h1>
+
+<!-- p style=" color:#ffffff;">&nbsp;&nbsp;<a style="text-decoration:none; 
+color:#ffffff;" 
+href=http://www.raosoft.com/>Raosoft, Inc.
+makes high quality web survey software
+<br>&nbsp;&nbsp;and data analysis tools</a --><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#12290;
+
+      </font></font></td>
+<!--
+    <tr bgcolor="#007aca">
+      <td colspan=2>
+      <h1>Sample size calculator</h1>
+      </td>
+    </tr>
+-->
+  </tr></thead>
+    <tbody>
+      <tr>
+        <td nowrap="nowrap" bgcolor="#f0f0ff" valign="top">
+        <p><label for="margin"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20320;&#33021;&#25509;&#21463;&#22810;&#22823;&#30340;&#35823;&#24046;&#33539;&#22260;&#65311;</font></font></label></p>
+        <p class="b"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">5% &#26159;&#19968;&#20010;&#24120;&#35265;&#30340;&#36873;&#25321;</font></font><br>
+        </p>
+        </td>
+        <td nowrap="nowrap" valign="top" align="left">
+        <p><input id="margin" size="4" tabindex="1" accesskey="M" name="margin" value="5" onchange="DoCalculate()" onkeyup="DoCalculate() ;return true;" ;=""><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">%</font></font></p>
+        </td>
+        <td bgcolor="#f0f0ff" valign="top">
+        <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#35823;&#24046;&#33539;&#22260;&#26159;&#25351;&#24744;&#21487;&#20197;&#23481;&#24525;&#30340;&#35823;&#24046;&#37327;&#12290;&#22914;&#26524; 90% &#30340;&#21463;&#35775;&#32773;&#22238;&#31572;</font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">“&#26159;”</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#65292;&#32780; 10% &#30340;&#21463;&#35775;&#32773;&#22238;&#31572;</font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">“&#21542;”</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#65292;&#37027;&#20040;&#24744;&#21487;&#20197;&#23481;&#24525;&#30340;&#35823;&#24046;&#37327;&#21487;&#33021;&#27604;&#21463;&#35775;&#32773;&#22238;&#31572;“&#26159;”&#21644;“&#21542;”&#30340;&#27604;&#20363;&#20026; 50-50 &#25110; 45-55 &#26102;&#26356;&#22823;&#12290;</font></font><br>
+        </p>
+        <p class="a"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#38477;&#20302;&#35823;&#24046;&#24133;&#24230;&#38656;&#35201;&#26356;&#22823;&#30340;&#26679;&#26412;&#37327;&#12290;</font></font><br>
+        </p>
+        </td>
+      </tr>
+      <tr>
+        <td nowrap="nowrap" bgcolor="#f0f0ff" valign="top">
+        <p><label for="confidence"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20320;&#38656;&#35201;&#36798;&#21040;&#24590;&#26679;&#30340;&#33258;&#20449;&#31243;&#24230;&#65311;</font></font></label></p>
+        <p class="b"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#24120;&#35265;&#36873;&#25321;&#26377; 90%&#12289;95% &#25110; 99%&#12290;</font></font><br>
+        </p>
+        <p><br>
+        </p>
+        </td>
+        <td nowrap="nowrap" valign="top" align="left">
+        <p><input id="confidence" name="confidence" tabindex="2" accesskey="C" size="4" value="95" onchange="DoCalculate()" onkeyup="DoCalculate(); return true;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">%</font></font></p>
+        </td>
+        <td bgcolor="#f0f0ff" valign="top">
+        <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#32622;&#20449;&#27700;&#24179;&#26159;&#25351;&#24744;&#21487;&#20197;&#23481;&#24525;&#30340;&#19981;&#30830;&#23450;&#24615;&#31243;&#24230;&#12290;&#20551;&#35774;&#24744;&#30340;&#35843;&#26597;&#38382;&#21367;&#20013;&#26377; 20 &#20010;&#26159;&#38750;&#39064;&#12290;&#22312; 95% &#30340;&#32622;&#20449;&#27700;&#24179;&#19979;&#65292;&#24744;&#39044;&#26399;&#20854;&#20013;&#26576;&#20010;&#38382;&#39064;&#65288;20 &#20154;&#20013;&#32422;&#26377; 1 &#20154;&#65289;&#30340;“</font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#26159;”</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#30340;&#22238;&#31572;&#27604;&#20363;&#20250;&#36229;&#20986;&#35823;&#24046;&#33539;&#22260;&#12290;&#30495;&#23454;&#31572;&#26696;&#26159;&#25351;&#22914;&#26524;&#24744;&#23545;&#25152;&#26377;&#21463;&#35775;&#32773;&#36827;&#34892;&#20840;&#38754;&#35775;&#35848;&#25152;&#24471;&#21040;&#30340;&#30334;&#20998;&#27604;&#12290;
+</font></font><br>
+        </p>
+        <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#26356;&#39640;&#30340;&#32622;&#20449;&#27700;&#24179;&#38656;&#35201;&#26356;&#22823;&#30340;&#26679;&#26412;&#37327;&#12290;</font></font></p>
+        </td>
+      </tr>
+      <tr>
+        <td nowrap="nowrap" valign="top" bgcolor="#f0f0ff">
+        <p><label for="population"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20154;&#21475;&#35268;&#27169;&#26159;&#22810;&#23569;&#65311;</font></font></label>
+        </p>
+	<p class="b"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#22914;&#26524;&#20320;&#19981;&#30693;&#36947;&#65292;&#23601;&#29992;20000&#12290;</font></font></p>
+        </td>
+        <td valign="top" align="left">
+        <p><input id="population" size="6" tabindex="3" name="population" value="20000" accesskey="P" onchange="DoCalculate()" onkeyup="DoCalculate(); return true;"></p>
+        </td>
+        <td valign="top" bgcolor="#f0f0ff">
+        <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20320;&#38656;&#35201;&#20174;&#22810;&#23569;&#20154;&#20013;&#25277;&#21462;&#38543;&#26426;&#26679;&#26412;&#65311;&#23545;&#20110;&#36229;&#36807; 20,000 &#30340;&#24635;&#20307;&#65292;&#26679;&#26412;&#37327;&#21464;&#21270;&#19981;&#22823;&#12290;</font></font></p>
+        </td>
+      </tr>
+      <tr>
+        <td class="b" valign="top" bgcolor="#f0f0ff">
+        <p><label for="response"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#21709;&#24212;&#20998;&#24067;&#26159;&#20160;&#20040;&#65311;</font></font></label>
+        </p>
+        <p class="b"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20445;&#30041;50%</font></font></p>
+        </td>
+        <td class="b" nowrap="nowrap" valign="top">
+        <p><input id="response" size="4" tabindex="4" name="response" accesskey="R" value="50" onchange="DoCalculate()" onkeyup="DoCalculate(); return true;"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">%</font></font></p>
+        </td>
+        <td class="b" valign="top" bgcolor="#f0f0ff">
+
+        <p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#23545;&#20110;&#27599;&#20010;&#38382;&#39064;&#65292;&#20320;&#39044;&#26399;&#32467;&#26524;&#20250;&#26159;&#20160;&#20040;&#65311;&#22914;&#26524;&#26679;&#26412;&#20005;&#37325;&#20559;&#21521;&#26576;&#19968;&#26041;&#65292;&#37027;&#20040;&#24635;&#20307;&#20063;&#21487;&#33021;&#23384;&#22312;&#21516;&#26679;&#30340;&#38382;&#39064;&#12290;&#22914;&#26524;&#20320;&#19981;&#30830;&#23450;&#65292;&#21487;&#20197;&#20351;&#29992; 50% &#20316;&#20026;&#26679;&#26412;&#37327;&#65292;&#36825;&#26679;&#21487;&#20197;&#33719;&#24471;&#26368;&#22823;&#30340;&#26679;&#26412;&#23481;&#37327;&#12290;&#22914;&#26524;&#36825;&#35753;&#20320;&#24863;&#21040;&#22256;&#24785;&#65292;&#35831;&#21442;&#38405;&#19979;&#26041;&#30340;“</font></font><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#26356;&#22810;&#20449;&#24687;”</font></font></b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#12290;</font></font><br>
+
+        </p>
+        </td>
+      </tr>
+      <tr>
+        <td class="b" valign="top" bgcolor="#f0f0ff"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#24744;&#24314;&#35758;&#30340;&#26679;&#26412;&#37327;&#26159;</font></font></td>
+        <td class="b" valign="top">
+        <div align="center" id="sample" onclick="DoCalculate()"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">383</font></font></b></div><p></p>
+        </td>
+	<td class="b" bgcolor="#f0f0ff"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#36825;&#26159;&#24744;&#35843;&#26597;&#30340;&#26368;&#23567;&#25512;&#33616;&#26679;&#26412;&#37327;&#12290;&#22914;&#26524;&#24744;&#21019;&#24314;&#20102;&#19968;&#20010;&#21253;&#21547;&#36825;&#20040;&#22810;&#20154;&#30340;&#26679;&#26412;&#65292;&#24182;&#19988;&#25152;&#26377;&#20154;&#37117;&#20570;&#20986;&#20102;&#22238;&#24212;&#65292;&#37027;&#20040;&#24744;&#33719;&#24471;&#27491;&#30830;&#31572;&#26696;&#30340;&#21487;&#33021;&#24615;&#20250;&#27604;&#20174;&#22823;&#26679;&#26412;&#20013;&#21482;&#26377;&#19968;&#23567;&#37096;&#20998;&#20154;&#22238;&#24212;&#35843;&#26597;&#30340;&#24773;&#20917;&#35201;&#39640;&#24471;&#22810;&#12290;</font></font></td>
+      </tr>
+    </tbody>
+  </table>
+
+<h4 align="center"><font color="black"><font dir="auto" style="vertical-align: inherit;"></font><a href="http://www.vovici.com/?cid=raosoft"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Vovici</font></font></a><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+&#30340;&#22312;&#32447;&#35843;&#26597;</font><font dir="auto" style="vertical-align: inherit;"> 
+&#23436;&#25104;&#29575;&#39640;&#36798; 66%&#65281;</font></font><br><!--
+People who conduct surveys online with <a href=http://www.raosoft.com/>
+EZSurvey </a><br>often get response rates of 80% within the first few days.<br 
+--></font>
+</h4>
+
+<table summary="" alt="" border="0" width="100%" cellspacing="0">
+  <thead>
+    <tr bgcolor="#007aca"><td colspan="8"><h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20854;&#20182;&#26041;&#26696;</font></font></h1></td></tr>
+  </thead>
+<tbody>
+<tr>
+<td nowrap="" class="r" align="right" bgcolor="#f0f0ff"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#26679;&#26412;&#37327;&#20026;</font></font></td>
+<td class="r" valign="top" align="center"><input size="4" tabindex="5" name="sample1" accesskey="1" value="100" onchange="DoCalculate()" onkeyup="DoCalculate(); return true;"></td>
+<td class="r" valign="top" align="center"><input size="4" tabindex="6" name="sample2" accesskey="2" value="200" onchange="DoCalculate()" onkeyup="DoCalculate(); return true;"></td>
+<td class="r" valign="top" align="center"><input size="4" tabindex="7" name="sample3" accesskey="3" value="300" onchange="DoCalculate()" onkeyup="DoCalculate(); return true;"></td>
+
+<td nowrap="" class="r" align="right" bgcolor="#f0f0ff"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#32622;&#20449;&#27700;&#24179;&#20026;</font></font></td>
+<td class="r" valign="top" align="center"><input size="4" tabindex="8" name="confidence1" accesskey="4" value="90" onchange="DoCalculate()" onkeyup="DoCalculate(); return true;"></td>
+<td class="r" valign="top" align="center"><input size="4" tabindex="9" name="confidence2" accesskey="5" value="95" onchange="DoCalculate()" onkeyup="DoCalculate(); return true;"></td>
+<td class="r" valign="top" align="center"><input size="4" tabindex="10" name="confidence3" accesskey="6" value="99" onchange="DoCalculate()" onkeyup="DoCalculate(); return true;"></td>
+</tr>
+<tr>
+<td class="rb" nowrap="" align="right" bgcolor="#f0f0ff"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20320;&#30340;&#35823;&#24046;&#33539;&#22260;&#23558;&#26159;</font></font></td>
+<td class="rb" nowrap="" valign="top"><div align="center" id="margin1"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">9.79%</font></font></b></div></td>
+<td class="rb" nowrap="" valign="top"><div align="center" id="margin2"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">6.92%</font></font></b></div></td>
+<td class="rb" nowrap="" valign="top"><div align="center" id="margin3"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">5.65%</font></font></b></div></td>
+
+<td class="rb" nowrap="" align="right" bgcolor="#f0f0ff"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#24744;&#30340;&#26679;&#26412;&#37327;&#38656;&#35201;&#26159;</font></font></td>
+<td class="rb" nowrap="" valign="top"><div align="center" id="sample4"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">270</font></font></b></div></td>
+<td class="rb" nowrap="" valign="top"><div align="center" id="sample5"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">383</font></font></b></div></td>
+<td class="rb" nowrap="" valign="top"><div align="center" id="sample6"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">660</font></font></b></div></td>
+</tr>
+</tbody>
+</table>
+</form>
+
+<script language="JavaScript">
+<!--
+function ezsDoFollowup(dest,msg) {
+   dest.value = " ";
+   dest.value = prompt(msg,dest.value);
+   if (dest.value == "null") dest.value="";
+}
+//-->
+</script>
+
+<h4 align="center"><font color="black">
+<!--a href=http://www.raosoft.com/>EZSurvey</a> surveys are designed to 
+be more reliable than <br>other online forms and take 1/3 the time of paper.--><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+&#30465;&#26102;&#30465;&#21147;&#65292;</font></font><a href="http://www.vovici.com/?cid=raosoft"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20351;&#29992;Vovici&#22312;&#32447;&#36827;&#34892;&#35843;&#26597;</font></font></a><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#12290;
+</font></font></font>
+</h4>
+
+<table border="0" cellpadding="4" align="center" width="100%" <tr=""><tbody><tr><td bgcolor="#007aca"><h1><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#26356;&#22810;&#20449;&#24687;</font></font></h1>
+</td></tr><tr><td class="rb" bgcolor="#f0f0ff">
+
+<p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#22914;&#26524;&#22312;&#19968;&#20010; 20000 &#20154;&#30340;&#32676;&#20307;&#20013;&#65292;&#26377; 50% &#30340;&#20154;&#26089;&#19978;&#21917;&#21654;&#21857;&#65292;&#22914;&#26524;&#20320;&#22810;&#27425;&#37325;&#22797;&#23545; 377 &#20154;&#36827;&#34892;&#35843;&#26597;&#65288;“&#20320;&#20170;&#22825;&#26089;&#19978;&#21917;&#21654;&#21857;&#20102;&#21527;&#65311;”&#65289;&#65292;&#37027;&#20040; 95% &#30340;&#24773;&#20917;&#19979;&#65292;&#20320;&#30340;&#35843;&#26597;&#20250;&#21457;&#29616;&#65292;&#26679;&#26412;&#20013; 45% &#21040; 55% &#30340;&#20154;&#22238;&#31572;“&#26159;”&#12290;
+
+</font></font></p><p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#21097;&#20313;&#30340; 5% &#30340;&#26102;&#38388;&#65292;&#25110;&#32773;&#35828;&#27599; 20 &#20010;&#35843;&#26597;&#38382;&#39064;&#20013;&#23601;&#26377; 1 &#20010;&#38382;&#39064;&#65292;&#39044;&#35745;&#35843;&#26597;&#32467;&#26524;&#19982;&#30495;&#23454;&#31572;&#26696;&#20043;&#38388;&#30340;&#20559;&#24046;&#20250;&#36229;&#36807;&#35823;&#24046;&#33539;&#22260;&#12290; 
+
+</font></font></p><p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#24403;&#20320;&#23545;&#19968;&#37096;&#20998;&#20154;&#21475;&#36827;&#34892;&#35843;&#26597;&#26102;&#65292;&#20320;&#24182;&#19981;&#30693;&#36947;&#20320;&#24050;&#32463;&#25214;&#21040;&#20102;&#27491;&#30830;&#31572;&#26696;&#65292;&#20294;&#20320;&#30693;&#36947;&#20320;&#26377; 95% &#30340;&#27010;&#29575;&#25214;&#21040;&#20102;&#27491;&#30830;&#31572;&#26696;&#65292;&#32780;&#36825;&#20010;&#31572;&#26696;&#26159;&#22312;&#35823;&#24046;&#33539;&#22260;&#20869;&#12290; 
+
+</font></font></p><p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#23581;&#35797;&#25913;&#21464;&#26679;&#26412;&#37327;&#65292;&#35266;&#23519;</font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#19981;&#21516;&#24773;&#20917;</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#19979;&#30340;&#32467;&#26524;&#12290;&#36825;&#21487;&#20197;&#21578;&#35785;&#20320;&#22914;&#26524;&#19981;&#20351;&#29992;&#25512;&#33616;&#30340;&#26679;&#26412;&#37327;&#20250;&#21457;&#29983;&#20160;&#20040;&#65292;&#20197;&#21450;&#35823;&#24046;&#33539;&#22260;&#21644;&#32622;&#20449;&#27700;&#24179;&#65288;95%&#65289;&#20043;&#38388;&#30340;&#20851;&#31995;&#12290;
+
+</font></font></p><p><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#22914;&#26524;&#24744;&#26159;&#21021;&#23398;&#32773;&#65292;&#24819;&#20102;&#35299;&#26356;&#22810;&#20449;&#24687;&#65292;&#35831;&#38405;&#35835;</font></font><a href="http://www.amazon.com/exec/obidos/ASIN/015505113X/raosinc05-20"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#12298;&#22522;&#30784;&#32479;&#35745;&#23398;&#65306;&#29616;&#20195;&#26041;&#27861;&#12299;</font></font></b></a><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#21644;</font></font><a href="http://www.amazon.com/exec/obidos/ASIN/0062731025/raosinc05-20"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+&#12298;&#21345;&#36890;&#32479;&#35745;&#23398;&#25351;&#21335;</font></font></b></a><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#12299;&#12290;&#21542;&#21017;&#65292;&#35831;&#21442;&#32771;
+</font></font><a href="http://www.raosoft.com/suggestreading.html"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#26356;&#39640;&#32423;&#30340;&#20070;&#31821;</font></font></b></a><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#12290; 
+
+</font></font><br><br><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+&#26681;&#25454;&#24744;&#19978;&#38754;&#36873;&#25321;&#30340;&#25968;&#23383;&#65292;&#26679;&#26412;&#37327;</font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">n</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#21644;&#35823;&#24046;&#33539;&#22260; 
+</font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">E</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#30001;&#19979;&#24335;&#32473;&#20986;&#65306; 
+
+</font></font><table align="center">
+
+<tbody><tr><td><font size="+2"><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">x</font></font></i></font></td><td><font size="+2"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">=</font></font></font></td><td><font size="+2"><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Z</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> ( </font></font><sup><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">c</font></font></i></sup><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> / </font></font><sub><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">100</font></font></sub><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> ) </font></font><sup><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">2 </font></font></sup><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">r</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> (100- </font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">r</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> )
+
+</font></font></font></td></tr><tr><td><font size="+2"><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">n</font></font></i></font></td><td><font size="+2"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">=</font></font></font></td><td><font size="+2">
+<sup><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">N x</font></font></i></sup><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> /</font></font><sub><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> (( </font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">N</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> -1) </font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">E </font></font></i><sup><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">2</font></font></sup><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> + </font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">x</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> )</font></font></sub>
+
+</font></td></tr><tr><td><font size="+2"><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">E</font></font></i></font></td><td><font size="+2"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">=</font></font></font></td><td><font size="+2"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#8730;[ </font></font><sup><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">( </font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">N</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> - </font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">n</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> ) </font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">x</font></font></i></sup><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> / </font></font><sub><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">n</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> ( </font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">N</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> - 1)</font></font></sub><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> ]
+
+</font></font></font></td></tr></tbody></table><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">
+
+
+&#20854;&#20013;</font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">N</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20026;&#24635;&#20307;&#35268;&#27169;&#65292;</font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">r</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20026;&#24744;&#24863;&#20852;&#36259;&#30340;&#21709;&#24212;&#27604;&#20363;&#65292;</font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Z</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> ( </font></font><i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">c</font></font></i><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"> /100) &#20026;</font><font dir="auto" style="vertical-align: inherit;">&#32622;&#20449;&#27700;&#24179;</font><i><font dir="auto" style="vertical-align: inherit;">c&#30340;</font></i></font><a href="http://www.isixsigma.com/library/content/c000709.asp"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#20020;&#30028;&#20540;</font></font></a><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#12290;
+
+</font><font dir="auto" style="vertical-align: inherit;">&#22914;&#26524;&#24744;&#24819;&#20102;&#35299;&#35745;&#31639;&#36807;&#31243;&#65292;&#35831;&#26597;&#30475;&#39029;&#38754;&#28304;&#20195;&#30721;&#12290;&#27492;&#35745;&#31639;&#22522;&#20110;</font><a href="http://en.wikipedia.org/wiki/Normal_distribution"><font dir="auto" style="vertical-align: inherit;">&#27491;&#24577;&#20998;&#24067;</font></a><font dir="auto" style="vertical-align: inherit;">&#65292;&#24182;&#20551;&#35774;&#24744;&#25317;&#26377;&#36229;&#36807; 30 &#20010;&#26679;&#26412;&#12290;
+
+</font><font dir="auto" style="vertical-align: inherit;">&#20851;&#20110;</font><b><font dir="auto" style="vertical-align: inherit;">&#21709;&#24212;&#20998;&#24067;</font></b><font dir="auto" style="vertical-align: inherit;">&#65306;&#22914;&#26524;&#24744;&#38543;&#26426;&#25277;&#21462; 10 &#20010;&#20154;&#35810;&#38382;&#20182;&#20204;&#26159;&#21542;&#21916;&#27426;&#29980;&#29980;&#22280;&#65292;&#20854;&#20013; 9 &#20154;&#22238;&#31572;“&#21916;&#27426;”&#65292;&#37027;&#20040;&#24744;&#23545;&#24635;&#20307;&#30340;&#39044;&#27979;&#19982; 5 &#20154;&#22238;&#31572;“&#21916;&#27426;”&#21644; 5 &#20154;&#22238;&#31572;“&#19981;&#21916;&#27426;”&#30340;&#24773;&#20917;&#19981;&#21516;&#12290;&#23558;&#21709;&#24212;&#20998;&#24067;&#35774;&#32622;&#20026; 50% &#26159;&#26368;&#20445;&#23432;&#30340;&#20551;&#35774;&#12290;&#22240;&#27492;&#65292;&#38500;&#38750;&#24744;&#38750;&#24120;&#28165;&#26970;&#33258;&#24049;&#22312;&#20570;&#20160;&#20040;&#65292;&#21542;&#21017;&#21482;&#38656;&#23558;&#20854;&#35774;&#32622;&#20026; 50% &#21363;&#21487;&#12290;&#26679;&#26412;&#37327;&#35745;&#31639;&#22120;&#20250;&#35745;&#31639;&#27491;&#24577;&#20998;&#24067;&#30340;&#20020;&#30028;&#20540;&#12290;&#32500;&#22522;&#30334;&#31185;&#19978;&#26377;&#20851;&#20110;&#32479;&#35745;&#23398;&#30340;&#20248;&#31168;&#25991;&#31456;&#12290;
+
+
+ 
+</font></font><i><font dir="auto" style="vertical-align: inherit;"></font></i><font dir="auto" style="vertical-align: inherit;"></font><br><br><font dir="auto" style="vertical-align: inherit;"></font><a href="http://en.wikipedia.org/wiki/Normal_distribution"><font dir="auto" style="vertical-align: inherit;"></font></a><font dir="auto" style="vertical-align: inherit;"></font><br><br><font dir="auto" style="vertical-align: inherit;"></font><b><font dir="auto" style="vertical-align: inherit;"></font></b><font dir="auto" style="vertical-align: inherit;"></font></p></td></tr><tr><td class="rb" bgcolor="#f0f0ff" align="center">
+<form name="S" method="POST" action="http://www.raosoft.com/cgi-bin/raosoft/surveys/samplesize.cgi">
+<input type="HIDDEN" name="Q2">
+<font face="Arial,Helvetica,sans-serif" size="-1"><b><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#24744;&#35273;&#24471;&#36825;&#20010;&#32593;&#39029;&#24590;&#20040;&#26679;&#65311; 
+</font></font><input type="RADIO" name="Q1" value="1" id="q1_1" onclick="ezsDoFollowup(form.Q2,&#39;What do you like?&#39;); form.submit();">
+<label style="cursor:pointer;cursor:hand;" for="q1_1"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#29616;&#29366;&#33391;&#22909;</font></font></label>
+<input type="RADIO" name="Q1" value="0" id="q1_0" onclick="ezsDoFollowup(form.Q2,&#39;How can we improve this web site?&#39;); form.submit();">
+<label style="cursor:pointer;cursor:hand;" for="q1_0"><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#36824;&#21487;&#20197;&#26356;&#22909;</font></font></label>
+</b></font><b>
+<noscript>
+<input type=submit  value=Submit>
+</noscript>
+
+
+
+</b></form></td></tr></tbody></table>
+
+<br> <p align="center"><font dir="auto" style="vertical-align: inherit;"></font><a href="http://www.raosoft.com/"><u><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">© 2004 Raosoft, Inc.</font></font></u></a><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#29256;&#26435;&#25152;&#26377;</font><font dir="auto" style="vertical-align: inherit;">&#12290;&#27426;&#36814;&#19979;&#36733;&#24182;&#37325;&#22797;&#20351;&#29992;&#27492;&#32593;&#39029;&#65281;</font></font><br> 
+
+<a href="mailto:shanti@raosoft.com"><u><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">&#22914;&#26377;&#20219;&#20309;&#30097;&#38382;&#65292;&#35831;&#32852;&#31995;&#25105;&#20204;&#12290;</font></font></u></a> <br><br> <font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"><input type="button" onclick="window.print()" value="&#25171;&#21360;" tabindex="11"></font></font> <font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;"><input type="button" onclick="if
+(window.history.length) window.history.go(-1); else window.close();" value="&#23436;&#25104;" tabindex="13"></font></font> </p>
+
+
+
+
+ 
+
+<div id="goog-gt-tt" class="VIpgJd-yAWNEb-L7lbkb skiptranslate" style="border-radius: 12px; margin: 0 0 0 -23px; padding: 0; font-family: &#39;Google Sans&#39;, Arial, sans-serif;" data-id=""><div id="goog-gt-vt" class="VIpgJd-yAWNEb-hvhgNd"><div class="VIpgJd-yAWNEb-hvhgNd-Ud7fr"><img src="https://fonts.gstatic.com/s/i/productlogos/translate/v14/24px.svg" width="24" height="24" alt=""><div class=" VIpgJd-yAWNEb-hvhgNd-IuizWc-i3jM8c " dir="ltr">Original text</div></div><div class="VIpgJd-yAWNEb-hvhgNd-k77Iif"><div id="goog-gt-original-text" class="VIpgJd-yAWNEb-nVMfcd-fmcmS VIpgJd-yAWNEb-hvhgNd-axAV1"></div></div><div class="VIpgJd-yAWNEb-hvhgNd-N7Eqid ltr"><div class="VIpgJd-yAWNEb-hvhgNd-N7Eqid-B7I4Od ltr" dir="ltr"><div class="VIpgJd-yAWNEb-hvhgNd-UTujCb">Rate this translation</div><div class="VIpgJd-yAWNEb-hvhgNd-eO9mKe">Your feedback will be used to help improve Google Translate</div></div><div class="VIpgJd-yAWNEb-hvhgNd-xgov5 ltr"><button id="goog-gt-thumbUpButton" type="button" class="VIpgJd-yAWNEb-hvhgNd-bgm6sf" title="Good translation" aria-label="Good translation" aria-pressed="false"><span id="goog-gt-thumbUpIcon"><svg width="24" height="24" viewBox="0 0 24 24" focusable="false" class="VIpgJd-yAWNEb-hvhgNd-THI6Vb NMm5M"><path d="M21 7h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 0S7.08 6.85 7 7H2v13h16c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73V9c0-1.1-.9-2-2-2zM7 18H4V9h3v9zm14-7l-3 7H9V8l4.34-4.34L12 9h9v2z"></path></svg></span><span id="goog-gt-thumbUpIconFilled"><svg width="24" height="24" viewBox="0 0 24 24" focusable="false" class="VIpgJd-yAWNEb-hvhgNd-THI6Vb NMm5M"><path d="M21 7h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 0S7.08 6.85 7 7v13h11c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73V9c0-1.1-.9-2-2-2zM5 7H1v13h4V7z"></path></svg></span></button><button id="goog-gt-thumbDownButton" type="button" class="VIpgJd-yAWNEb-hvhgNd-bgm6sf" title="Poor translation" aria-label="Poor translation" aria-pressed="false"><span id="goog-gt-thumbDownIcon"><svg width="24" height="24" viewBox="0 0 24 24" focusable="false" class="VIpgJd-yAWNEb-hvhgNd-THI6Vb NMm5M"><path d="M3 17h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 24s7.09-6.85 7.17-7h5V4H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2zM17 6h3v9h-3V6zM3 13l3-7h9v10l-4.34 4.34L12 15H3v-2z"></path></svg></span><span id="goog-gt-thumbDownIconFilled"><svg width="24" height="24" viewBox="0 0 24 24" focusable="false" class="VIpgJd-yAWNEb-hvhgNd-THI6Vb NMm5M"><path d="M3 17h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 24s7.09-6.85 7.17-7V4H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2zm16 0h4V4h-4v13z"></path></svg></span></button></div></div><div id="goog-gt-votingHiddenPane" class="VIpgJd-yAWNEb-hvhgNd-aXYTce"><form id="goog-gt-votingForm" action="http://translate.googleapis.com/translate_voting?client=te_lib" method="post" target="votingFrame" class="VIpgJd-yAWNEb-hvhgNd-aXYTce"><input type="text" name="sl" id="goog-gt-votingInputSrcLang"><input type="text" name="tl" id="goog-gt-votingInputTrgLang"><input type="text" name="query" id="goog-gt-votingInputSrcText"><input type="text" name="gtrans" id="goog-gt-votingInputTrgText"><input type="text" name="vote" id="goog-gt-votingInputVote"></form><iframe name="votingFrame" frameborder="0" src="./&#26679;&#26412;&#37327;&#35745;&#31639;&#22120;_files/saved_resource.html"></iframe></div></div></div><deepl-input-controller translate="no"><template shadowrootmode="open"><link rel="stylesheet" href="chrome-extension://cofdbpoegempjloogbagkncekinflcnj/build/content.css"><div dir="ltr" style="visibility: initial !important;"><div class="dl-input-translation-container svelte-95aucy"><div></div></div></div></template></deepl-input-controller></body></html>
